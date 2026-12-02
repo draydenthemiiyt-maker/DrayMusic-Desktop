@@ -1,0 +1,22 @@
+html {
+    --accent: #ff5050;
+    --accent-right: #ffffff;
+}
+
+html.dark {
+    --text: #ffffff;
+    --text-dim: #999999;
+    --placeholder-text: #bfbfbf;
+    --background: #571c1c;
+    --background-hover-and-border: #922929;
+    --panel-bg: #460000;
+}
+
+html.light {
+    --text: #111816;
+    --text-dim: #5c6e68;
+    --placeholder-text: #6b7c75;
+    --background: #ff5353;
+    --background-hover-and-border: #ff5151;
+    --panel-bg: #d24343;
+}
