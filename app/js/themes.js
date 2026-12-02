@@ -43,8 +43,9 @@
     var cards = {};
     var listSignature = '';
     var activeId = readStorage(STORAGE_ID);     // the theme that is really applied right now
-    var activeHref = readStorage(STORAGE_HREF); // (main.html already put its stylesheet in the link)
+    var activeHref = readStorage(STORAGE_HREF); // The index page restores this link in Electron.
     var pendingLink = null;
+    var isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins);
 
     function readStorage(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -124,10 +125,20 @@
         }
     }
 
+    function syncNativeSystemBars() {
+        if (!isNativeApp || !window.Capacitor.Plugins.SystemBarTheme) return;
+        var color = getComputedStyle(document.documentElement).getPropertyValue('--panel-bg').trim();
+        if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+        window.Capacitor.Plugins.SystemBarTheme.setColor({ color: color }).catch(function (error) {
+            console.error('Could not update Android system bar colors:', error);
+        });
+    }
+
     function updateAllPreviewColors() {
         for (var id in cards) {
             if (Object.prototype.hasOwnProperty.call(cards, id)) setPreviewColors(cards[id]);
         }
+        syncNativeSystemBars();
     }
 
     function buildCard(theme) {
@@ -210,8 +221,12 @@
     function applyTheme(theme) {
         if (!theme) return;
         if (theme.id === activeId && theme.href === activeHref) {
-            updateSelection();
-            return;
+            var currentLink = document.getElementById(LINK_ID);
+            if (theme.id === DEFAULT_THEME_ID ||
+                (currentLink && currentLink.getAttribute('href') === theme.href)) {
+                updateSelection();
+                return;
+            }
         }
 
         if (theme.id === DEFAULT_THEME_ID) {
@@ -228,6 +243,7 @@
             writeStorage(STORAGE_ID, theme.id);
             writeStorage(STORAGE_HREF, '');
             updateSelection();
+            syncNativeSystemBars();
             return;
         }
 
@@ -249,6 +265,7 @@
             writeStorage(STORAGE_ID, theme.id);
             writeStorage(STORAGE_HREF, theme.href);
             updateSelection();
+            syncNativeSystemBars();
         };
         newLink.onerror = function () {
             console.warn('Could not load theme stylesheet', theme.href);
@@ -277,32 +294,88 @@
     }
 
     function refresh() {
-        if (!hasThemeApi()) {
-            showMessage('Themes are only available in the DrayMusic desktop app.');
+        if (hasThemeApi()) {
+            return window.api.getThemes().then(function (result) {
+                themes = ((result && result.themes) || []).map(function (theme) {
+                    theme.parsed = parseThemeVars(theme.css);
+                    delete theme.css;
+                    return theme;
+                });
+                if (hint && result && result.userThemesDir) {
+                    hint.textContent = 'Want more? Put theme folders in ' + result.userThemesDir + ' and they show up here.';
+                }
+                renderGrid();
+                reconcileSelection();
+            }).catch(function (err) {
+                console.error('Could not load themes', err);
+                showMessage('Could not load themes.');
+            });
+        }
+
+        if (!isNativeApp) {
+            showMessage('Themes are only available in the DrayMusic app.');
             return Promise.resolve();
         }
 
-        return window.api.getThemes().then(function (result) {
-            themes = ((result && result.themes) || []).map(function (theme) {
+        return fetch('themes/manifest.json').then(function (response) {
+            if (!response.ok) throw new Error('Bundled theme manifest request failed');
+            return response.json();
+        }).then(function (themeIds) {
+            return Promise.all(themeIds.map(function (folder) {
+                var configUrl = 'themes/' + folder + '/config.json';
+                return fetch(configUrl).then(function (response) {
+                    if (!response.ok) throw new Error('Theme config request failed: ' + configUrl);
+                    return response.json();
+                }).then(function (config) {
+                    if (config.availableMonths &&
+                        config.availableMonths.indexOf(new Date().getMonth() + 1) === -1) return null;
+
+                    var href = 'themes/' + folder + '/' + config.stylesheet;
+                    return fetch(href).then(function (response) {
+                        if (!response.ok) throw new Error('Theme stylesheet request failed: ' + href);
+                        return response.text();
+                    }).then(function (css) {
+                        return {
+                            id: 'builtin:' + folder,
+                            name: config.name,
+                            author: config.author,
+                            description: config.description,
+                            order: config.order || 0,
+                            href: href,
+                            css: css
+                        };
+                    });
+                });
+            }));
+        }).then(function (loadedThemes) {
+            themes = loadedThemes.filter(Boolean).map(function (theme) {
                 theme.parsed = parseThemeVars(theme.css);
                 delete theme.css;
                 return theme;
+            }).sort(function (a, b) { return a.order - b.order; });
+            themes.unshift({
+                id: DEFAULT_THEME_ID,
+                name: 'Default',
+                author: 'DrayMusic',
+                href: '',
+                parsed: { base: {}, dark: {}, light: {} }
             });
-            if (hint && result && result.userThemesDir) {
-                hint.textContent = 'Want more? Put theme folders in ' + result.userThemesDir + ' and they show up here.';
-            }
             renderGrid();
             reconcileSelection();
         }).catch(function (err) {
-            console.error('Could not load themes', err);
+            console.error('Could not load bundled themes', err);
             showMessage('Could not load themes.');
         });
     }
 
     if (folderButton) {
-        folderButton.addEventListener('click', function () {
-            if (window.api && typeof window.api.openThemesFolder === 'function') window.api.openThemesFolder();
-        });
+        if (window.api && typeof window.api.openThemesFolder === 'function') {
+            folderButton.addEventListener('click', function () {
+                window.api.openThemesFolder();
+            });
+        } else {
+            folderButton.remove();
+        }
     }
 
     if (window.MutationObserver) {
@@ -318,5 +391,6 @@
     });
 
     window.DrayThemes = { refresh: refresh };
+    window.DraySystemBars = { sync: syncNativeSystemBars };
     refresh();
 })();

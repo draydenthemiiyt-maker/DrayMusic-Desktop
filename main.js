@@ -250,7 +250,7 @@ function createWindow() {
     win.webContents.setVisualZoomLevelLimits(1, 1).catch(console.error);
     win.once('ready-to-show', () => win.show());
     win.webContents.on('did-finish-load', () => dispatchPendingProtocolSong(win));
-    win.loadFile(path.join(__dirname, 'app', 'main.html'));
+    win.loadFile(path.join(__dirname, 'app', 'index.html'));
     win.webContents.on('before-input-event', (event, input) => {
         const controlOrCmd = input.control || input.meta;
         const key = input.key.toLowerCase();

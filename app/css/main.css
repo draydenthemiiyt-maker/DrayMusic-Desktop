@@ -1,4 +1,4 @@
-/* © DraydenYT 2026 */
+/* Â© DraydenYT 2026 */
 
 * {
     font-family: system-ui !important;
@@ -15,7 +15,7 @@ body {
     flex-direction: column;
     height: 100vh;
     margin: 0;
-    padding: 0;
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     overflow: hidden;
     background: var(--background);
     color: var(--text);
@@ -32,6 +32,25 @@ body.performance-minimized > :not(#audioElement) {
 html {
     --accent: #00a0ff;
     --accent-right: #00d9ff;
+}
+
+html.native-app body::after {
+    position: fixed;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    background: var(--panel-bg);
+    content: '';
+    pointer-events: none;
+}
+
+html.native-app body::after {
+    bottom: 0;
+    height: env(safe-area-inset-bottom, 0px);
+}
+
+html.native-app body {
+    padding-bottom: 0;
 }
 
 html.dark {
@@ -123,6 +142,13 @@ html.light {
     background-color: var(--panel-bg);
     color: var(--text);
     -webkit-app-region: drag;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+html.native-app .titlebar {
+    flex: 0 0 calc(48px + env(safe-area-inset-top, 0px));
+    height: calc(48px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
 }
 
 .titlebar-left,
@@ -223,17 +249,21 @@ html:not(.windows-electron) .search-input-wrap {
     -webkit-app-region: no-drag;
 }
 
-.titlebar-btn:hover {
-    color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .titlebar-btn:hover {
+        color: var(--text);
+    }
 }
 
 .titlebar-btn:active {
     color: var(--text-dim);
 }
 
-.titlebar-btn.close:hover {
-    background-color: #ff0000;
-    color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .titlebar-btn.close:hover {
+        background-color: #ff0000;
+        color: var(--text);
+    }
 }
 
 .titlebar-btn.close:active {
@@ -257,7 +287,9 @@ html:not(.windows-electron) .search-input-wrap {
     width: var(--sidebar-width);
     overflow: hidden;
     background: var(--panel-bg);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     transition: width 0.4s ease, flex-basis 0.4s ease;
+    z-index: 0;
 }
 
 .sidebar-header {
@@ -312,9 +344,11 @@ html:not(.windows-electron) .search-input-wrap {
     font-size: 22px;
 }
 
-.sidebar-link:hover {
-    background: var(--background-hover-and-border);
-    color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .sidebar-link:hover {
+        background: var(--background-hover-and-border);
+        color: var(--text);
+    }
 }
 
 .sidebar-link.active {
@@ -364,9 +398,11 @@ html:not(.windows-electron) .search-input-wrap {
     color: var(--text-dim);
 }
 
-.sidebar-playlists-header .sidebar-create-playlist:hover {
-    background: var(--background-hover-and-border);
-    color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .sidebar-playlists-header .sidebar-create-playlist:hover {
+        background: var(--background-hover-and-border);
+        color: var(--accent);
+    }
 }
 
 .sidebar-playlist-link {
@@ -396,9 +432,11 @@ html:not(.windows-electron) .search-input-wrap {
     text-overflow: ellipsis;
 }
 
-.sidebar-playlist-link:hover {
-    background: var(--background-hover-and-border);
-    color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .sidebar-playlist-link:hover {
+        background: var(--background-hover-and-border);
+        color: var(--text);
+    }
 }
 
 .sidebar-playlist-link.active {
@@ -581,9 +619,14 @@ html.light .home-song-list .song-card::after {
     background: linear-gradient(to top, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.42) 48%, transparent 82%);
 }
 
-.home-song-list .song-card:hover::after,
 .home-song-list .song-card:focus-visible::after {
     opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .home-song-list .song-card:hover::after {
+        opacity: 1;
+    }
 }
 
 .home-song-list .song-card img {
@@ -656,8 +699,10 @@ html.light .home-song-list .song-card .info p {
     z-index: 9;
 }
 
-.song-card:hover {
-    background-color: var(--background-hover-and-border);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .song-card:hover {
+        background-color: var(--background-hover-and-border);
+    }
 }
 
 .song-card:active {
@@ -809,10 +854,16 @@ body.no-song .player-right {
     min-width: 0;
 }
 
-.player-left:hover,
 .player-left:active {
     border-radius: 10px;
     background-color: var(--background);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .player-left:hover {
+        border-radius: 10px;
+        background-color: var(--background);
+    }
 }
 
 .player-left img {
@@ -921,11 +972,27 @@ body.no-song .player-right {
     transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
 }
 
-.share-control:hover .share-popover,
 .share-control:focus-within .share-popover {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+    transition-delay: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .share-control:hover .share-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition-delay: 0s;
+    }
+}
+
+html.touch-input .share-control .share-popover {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
     transition-delay: 0s;
 }
 
@@ -988,10 +1055,38 @@ body.no-song .player-right {
     transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
 }
 
-.volume-control:not(.is-muted):hover .volume-popover,
 .volume-control:not(.is-muted):focus-within .volume-popover {
     opacity: 1;
     visibility: visible;
+    transform: translateY(0);
+    transition-delay: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .volume-control:not(.is-muted):hover .volume-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition-delay: 0s;
+    }
+}
+
+html.touch-input .volume-control .volume-popover {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition-delay: 0s;
+}
+
+html.touch-input #btnVolume {
+    touch-action: none;
+}
+
+html.touch-input .volume-control.is-open .volume-popover {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
     transform: translateY(0);
     transition-delay: 0s;
 }
@@ -1048,7 +1143,8 @@ body.no-song .player-right {
     color: var(--accent) !important;
 }
 
-#btnFavorite.fav-active {
+#btnFavorite.fav-active,
+#menuBtnFavorite.fav-active {
     color: rgb(255, 235, 59) !important;
 }
 
@@ -1507,7 +1603,6 @@ button.lyrics-fab:active {
     text-align: left;
 }
 
-.theme-card:hover,
 .theme-card:active {
     border-color: var(--text-dim);
     background-color: var(--background);
@@ -1516,9 +1611,21 @@ button.lyrics-fab:active {
 }
 
 .theme-card.selected,
-.theme-card.selected:hover,
 .theme-card.selected:active {
     border-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .theme-card:hover {
+        border-color: var(--text-dim);
+        background-color: var(--background);
+        color: var(--text);
+        box-shadow: none;
+    }
+
+    html:not(.touch-input) .theme-card.selected:hover {
+        border-color: var(--accent);
+    }
 }
 
 .theme-card .theme-check {
@@ -1779,8 +1886,10 @@ button.lyrics-fab:active {
     border-radius: 6px;
 }
 
-.context-menu li:hover {
-    background: rgba(255, 255, 255, 0.1);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .context-menu li:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
 }
 
 .context-actions {
@@ -1808,8 +1917,10 @@ button.lyrics-fab:active {
     margin-bottom: 0;
 }
 
-.context-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) .context-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
 }
 
 #contextDesktopLaunchOptions {
@@ -1941,12 +2052,14 @@ input[type="range"]::-moz-range-thumb {
         box-shadow 180ms ease;
 }
 
-input[type="range"]:hover::-webkit-slider-thumb {
-    transform: scale(1.12);
-}
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) input[type="range"]:hover::-webkit-slider-thumb {
+        transform: scale(1.12);
+    }
 
-input[type="range"]:hover::-moz-range-thumb {
-    transform: scale(1.12);
+    html:not(.touch-input) input[type="range"]:hover::-moz-range-thumb {
+        transform: scale(1.12);
+    }
 }
 
 input[type="range"]:active::-webkit-slider-thumb {
@@ -1967,39 +2080,6 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 input[type="range"]:focus-visible::-moz-range-thumb {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-@media (pointer: coarse) {
-    input[type="range"] {
-        height: 48px;
-    }
-
-    .player-main > .seek-control input[type="range"] {
-        height: 30px;
-    }
-
-    .eq-slider-col input[type="range"] {
-        height: 44px;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-        width: 22px;
-        height: 22px;
-        margin-top: -7px;
-    }
-
-    input[type="range"]::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-    }
-
-    .player-main > .seek-control input[type="range"]::-webkit-slider-runnable-track {
-        transition: 1s;
-    }
-
-    .player-main > .seek-control input[type="range"]::-moz-range-progress {
-        transition: 1s;
-    }
 }
 
 html.browser-mode .sidebar-link[data-page="2"],
@@ -2042,10 +2122,16 @@ html:not(.browser-mode) .app-settings-link {
     margin-top: auto;
 }
 
-html.browser-mode .player-left:hover,
 html.browser-mode .player-left:active {
     border-radius: 0;
     background-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input).browser-mode .player-left:hover {
+        border-radius: 0;
+        background-color: transparent;
+    }
 }
 
 ::-webkit-scrollbar {
@@ -2060,11 +2146,13 @@ html.browser-mode .player-left:active {
     background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    border: 1.5px solid transparent;
-    border-radius: 5px;
-    background: var(--accent);
-    background-clip: content-box;
+@media (hover: hover) and (pointer: fine) {
+    html:not(.touch-input) ::-webkit-scrollbar-thumb:hover {
+        border: 1.5px solid transparent;
+        border-radius: 5px;
+        background: var(--accent);
+        background-clip: content-box;
+    }
 }
 
 
@@ -2072,8 +2160,36 @@ html.browser-mode .player-left:active {
   width: 6px;
 }
 
+.outdated-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: black;
+    display: flex;
+    display: -ms-flexbox;
+    z-index: 99999;
+    justify-content: center;
+    align-items: center;
+    -ms-user-select: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
 
-@media (max-width: 760px) {
+.outdated-screen h1 {
+    font-family: "Arial", sans-serif !important;
+    color: #fff;
+    cursor: default;
+}
+
+@supports (gap: 0px) and (backdrop-filter: blur(0px)) {
+  .outdated-screen {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
     .player-right #btnDownloadSong,
     .player-right #btnAddToPlaylist,
     .player-right #btnStop,
@@ -2124,15 +2240,9 @@ html.browser-mode .player-left:active {
     .page.leaving {
         animation-duration: 1ms;
     }
-
-    input[type="range"],
-    input[type="range"]::-webkit-slider-thumb,
-    input[type="range"]::-moz-range-thumb {
-        transition: none;
-    }
 }
 
-@media (orientation: portrait) {
+@media (max-width: 800px) {
     .titlebar {
         justify-content: center;
     }
@@ -2160,7 +2270,7 @@ html.browser-mode .player-left:active {
 .search-input-wrap #searchInput {
     width: 100%;
     max-width: none;
-    padding: 8px 14px 8px 36px;
+    padding: 11px 14px 11px 36px;
     -webkit-app-region: no-drag;
 }
     
@@ -2294,6 +2404,10 @@ html.browser-mode .player-left:active {
         min-height: 58px;
         padding: 4px 6px;
         background: var(--panel-bg);
+    }
+
+    html.native-app .portrait-nav {
+        padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
     }
 
     .portrait-nav .sidebar-link {

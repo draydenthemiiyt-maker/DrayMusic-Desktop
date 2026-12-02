@@ -26,6 +26,8 @@
     <!-- Just a script (yes it's inline don't get mad) -->
     <script>
         (function () {
+            var isNativeApp = !!(window.Capacitor && window.Capacitor.Plugins);
+
             if (window.api && window.api.platform) {
                 try {
                     var href = localStorage.getItem('drayThemeHref');
@@ -37,6 +39,8 @@
                 document.documentElement.classList.add('windows-electron');
             } else if (window.api && window.api.platform === 'darwin') {
                 document.documentElement.classList.add('macos-electron');
+            } else if (isNativeApp) {
+                document.documentElement.classList.add('native-app');
             } else {
                 document.documentElement.classList.add('browser-mode');
 
@@ -70,6 +74,10 @@
     </script>
 </head>
 <body class="no-song">
+    <div class="outdated-screen">
+        <h1>Please Update your Device</h1>
+    </div>
+    
     <!-- Custom titlebar for Windows and the inset native titlebar area on macOS. -->
     <div class="titlebar">
         <div class="titlebar-left">

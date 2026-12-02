@@ -15,8 +15,11 @@ button, select {
   transition: background-color 0.05s, background 0.05s, color 0.05s, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.4);
 }
 
-button:hover, select:hover {
-  background-color: var(--background);
+@media (hover: hover) and (pointer: fine) {
+  html:not(.touch-input) button:hover,
+  html:not(.touch-input) select:hover {
+    background-color: var(--background);
+  }
 }
 
 button:active, select:active, select:focus {
@@ -156,11 +159,13 @@ input[type=text] {
     box-shadow 0.5s ease;
 }
 
-input[type=text]:hover {
-  background: 
-    linear-gradient(var(--background-hover-and-border), var(--background-hover-and-border)) padding-box,
-    linear-gradient(var(--border-angle), var(--grad-start), var(--grad-end)) border-box,
-    linear-gradient(var(--background-hover-and-border), var(--background-hover-and-border)) border-box;
+@media (hover: hover) and (pointer: fine) {
+  html:not(.touch-input) input[type=text]:hover {
+    background: 
+      linear-gradient(var(--background-hover-and-border), var(--background-hover-and-border)) padding-box,
+      linear-gradient(var(--border-angle), var(--grad-start), var(--grad-end)) border-box,
+      linear-gradient(var(--background-hover-and-border), var(--background-hover-and-border)) border-box;
+  }
 }
 
 input[type=text]:focus {
