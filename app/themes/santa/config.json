@@ -1,0 +1,9 @@
+{
+    "name": "Santa",
+    "author": "DrayMusic",
+    "version": "1.5.0",
+    "description": "The Limited-Edition Santa theme.",
+    "stylesheet": "css/style.css",
+    "availableMonths": [12],
+    "order": 18
+}

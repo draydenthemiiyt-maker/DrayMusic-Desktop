@@ -31,6 +31,7 @@ body.performance-minimized > :not(#audioElement) {
 
 html {
     --accent: #00a0ff;
+    --accent-right: #00d9ff;
 }
 
 html.dark {
@@ -151,8 +152,8 @@ html:not(.windows-electron) .titlebar-right {
 .titlebar-left h1,
 .sidebar-heading,
 .sidebar-playlists-heading {
-    color: #00a0ff;
-    background: linear-gradient(45deg, #00a0ff, #00d9ff);
+    color: var(--accent);
+    background: linear-gradient(45deg, var(--accent), var(--accent-right));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -203,10 +204,9 @@ html:not(.windows-electron) .search-input-wrap {
     font-size: 10px;
     width: 48px;
     height: 48px;
-    border: none;
     border-radius: 0;
-    background: transparent;
-    color: var(--accent);
+    background: var(--panel-bg);
+    color: var(--accent-right);
     box-shadow: none;
     transition: none;
     transform: none !important;
@@ -214,11 +214,11 @@ html:not(.windows-electron) .search-input-wrap {
 }
 
 .titlebar-btn:hover {
-    background: rgb(25, 25, 25);
+    color: var(--text);
 }
 
 .titlebar-btn:active {
-    background: rgb(51, 51, 51);
+    color: var(--text-dim);
 }
 
 .titlebar-btn.close:hover {
@@ -476,7 +476,8 @@ html:not(.windows-electron) .search-input-wrap {
 .eq-page-content,
 #favoritesContainer,
 #songList,
-#playlistsContainer {
+#playlistsContainer,
+.home-content {
     max-width: 960px;
     margin: 0 auto;
 }
@@ -492,6 +493,126 @@ html:not(.windows-electron) .search-input-wrap {
     margin: 0;
     font-size: 24px;
     font-weight: 600;
+}
+
+.page-create-playlist {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+}
+
+.portrait-nav {
+    display: none;
+}
+
+.home-section {
+    margin-bottom: 30px;
+}
+
+.home-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.home-section-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.home-song-list {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    padding: 4px 4px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+}
+
+.home-song-list .song-card {
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex: 0 0 180px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 180px;
+    height: 180px;
+    margin: 0;
+    padding: 0;
+    border-radius: 18px;
+    scroll-snap-align: start;
+}
+
+.home-song-list .song-card::after {
+    position: absolute;
+    z-index: 1;
+    inset: -1px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.42) 48%, transparent 82%);
+    content: '';
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+html.light .home-song-list .song-card::after {
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.42) 48%, transparent 82%);
+}
+
+.home-song-list .song-card:hover::after,
+.home-song-list .song-card:focus-visible::after {
+    opacity: 1;
+}
+
+.home-song-list .song-card img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    transform: scale(1.03);
+}
+
+.home-song-list .song-card .info {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: visible;
+    width: auto;
+    min-width: 0;
+    padding: 12px;
+}
+
+.home-song-list .song-card .info h4 {
+    color: #fff;
+}
+
+html.light .home-song-list .song-card .info h4 {
+    color: #000;
+}
+
+.home-song-list .song-card .info p {
+    margin-top: 0px;
+    overflow: visible;
+    color: var(--text-a-little-dim);
+    font-size: 11px;
+    line-height: 12px;
+}
+
+html.light .home-song-list .song-card .info p {
+    color: #404040;
 }
 
 .song-card {
@@ -512,6 +633,19 @@ html:not(.windows-electron) .search-input-wrap {
         box-shadow 0.5s ease;
 }
 
+.song-list-section {
+    margin-bottom: 24px;
+}
+
+.song-list-section-title {
+    margin: 0 0 12px;
+    font-size: 25px;
+    font-weight: 400;
+    position: sticky;
+    top: 0px;
+    z-index: 9;
+}
+
 .song-card:hover {
     background-color: var(--background-hover-and-border);
 }
@@ -522,7 +656,7 @@ html:not(.windows-electron) .search-input-wrap {
     background-color: var(--background-hover-and-border);
 }
 
-.song-card.visible {
+.song-card.visible.image-loaded {
     opacity: 1;
 }
 
@@ -542,8 +676,8 @@ html:not(.windows-electron) .search-input-wrap {
 .song-card .info h4 {
     margin: 0;
     overflow: hidden;
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 400;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -655,7 +789,6 @@ body.no-song .player-right {
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    -webkit-app-region: drag;
 }
 
 .player-left {
@@ -910,6 +1043,19 @@ body.no-song .player-right {
 }
 
 #btnOverflowMenu {
+    display: none;
+}
+
+#contextOverflowOptions .context-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+#contextOverflowOptions #menuBtnVolume,
+#contextOverflowOptions #menuBtnFavorite,
+#contextOverflowOptions #menuBtnLoop {
     display: none;
 }
 
@@ -1831,6 +1977,14 @@ input[type="range"]:focus-visible::-moz-range-thumb {
         width: 16px;
         height: 16px;
     }
+
+    .player-main > .seek-control input[type="range"]::-webkit-slider-runnable-track {
+        transition: 1s;
+    }
+
+    .player-main > .seek-control input[type="range"]::-moz-range-progress {
+        transition: 1s;
+    }
 }
 
 html.browser-mode .sidebar-link[data-page="2"],
@@ -1841,6 +1995,8 @@ html.browser-mode .playlist-detail-page,
 html.browser-mode #equalizerPage,
 html.browser-mode #btnAddToPlaylist,
 html.browser-mode #btnDownloadSong,
+html.browser-mode #menuBtnAddToPlaylist,
+html.browser-mode #menuBtnDownloadSong,
 html.browser-mode #menuBtnEQ,
 html.browser-mode #contextSongOptions,
 html.browser-mode #contextPlaylistOptions,
@@ -1851,6 +2007,15 @@ html.browser-mode #createPlaylistMenu {
 }
 
 html:not(.browser-mode) #btnPlayInDesktop {
+    display: none !important;
+}
+
+html:not(.browser-mode) #menuBtnPlayInDesktop {
+    display: none !important;
+}
+
+html.browser-mode:not(.desktop-launch-supported) #btnPlayInDesktop,
+html.browser-mode:not(.desktop-launch-supported) #menuBtnPlayInDesktop {
     display: none !important;
 }
 
@@ -1870,24 +2035,43 @@ html.browser-mode .player-left:active {
 
 ::-webkit-scrollbar {
     width: 6px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent !important;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 3px;
+    background: var(--accent-right);
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    border: 1.5px solid transparent;
+    border-radius: 5px;
     background: var(--accent);
     background-clip: content-box;
 }
 
-.material-symbols-rounded {
-    pointer-events: none;
+
+::-webkit-scrollbar {
+  width: 6px;
 }
 
+
 @media (max-width: 760px) {
+    .player-right #btnDownloadSong,
+    .player-right #btnAddToPlaylist,
+    .player-right #btnStop,
+    .player-right #shareControl,
+    .player-right #btnPlayInDesktop,
+    .player-right #volumeControl {
+        display: none;
+    }
+
+    .player-right #btnOverflowMenu {
+        display: flex;
+    }
+
     .page {
         padding: 18px 20px 28px;
     }
@@ -1930,5 +2114,200 @@ html.browser-mode .player-left:active {
     input[type="range"]::-webkit-slider-thumb,
     input[type="range"]::-moz-range-thumb {
         transition: none;
+    }
+}
+
+@media (orientation: portrait) {
+    .titlebar {
+        justify-content: center;
+    }
+
+    .titlebar-left {
+        display: none;
+    }
+
+.home-song-list .song-card {
+    flex: 0 0 140px;
+    width: 140px;
+    height: 140px;
+}
+
+    .search-input-wrap {
+        position: absolute;
+        left: 50%;
+        flex: 0 1 300px;
+        width: min(300px, calc(100% - 32px));
+        max-width: calc(100% - 32px);
+        margin: 0;
+        transform: translateX(-50%);
+    }
+
+.search-input-wrap #searchInput {
+    width: 100%;
+    max-width: none;
+    padding: 8px 14px 8px 36px;
+    -webkit-app-region: no-drag;
+}
+    
+    html.windows-electron .search-input-wrap {
+        left: calc(50% - 72px);
+        width: min(300px, calc(100% - 168px));
+        max-width: calc(100% - 168px);
+    }
+
+    .titlebar-right {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+
+    .page-sidebar {
+        display: none;
+    }
+
+    .page {
+        padding: 18px 16px 24px;
+    }
+
+    .player {
+        height: 60px;
+        padding: 0px 10px 0;
+    }
+
+    .player-left {
+        flex: 1 1 0;
+        gap: 6px;
+    }
+
+    .player-left img {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+    }
+
+    .now-playing h4 {
+        font-size: 14px;
+    }
+
+    .now-playing p {
+        margin: 0;
+        font-size: 10px;
+    }
+
+    .player-main {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+
+    .player .icon-btn {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        margin: 0 1px;
+        padding: 0;
+    }
+
+    .player-right {
+        flex: 0 0 auto;
+    }
+
+    .player-main #btnFavorite,
+    .player-main #btnLoop {
+        display: none;
+    }
+
+    .player-right #btnDownloadSong,
+    .player-right #btnAddToPlaylist,
+    .player-right #btnStop,
+    .player-right #shareControl,
+    .player-right #btnPlayInDesktop {
+        display: none;
+    }
+
+    .player-right #btnOverflowMenu {
+        display: flex;
+    }
+
+    .player-main > .seek-control {
+        position: absolute;
+        top: -7px;
+        right: 0px;
+        left: 0px;
+    }
+
+    .player-main .seek-time {
+        display: none;
+    }
+
+.player-main > .seek-control input[type="range"]::-webkit-slider-thumb {
+    opacity: 0;
+}
+
+.player-main > .seek-control input[type="range"]::-moz-range-thumb {
+    opacity: 0;
+}
+    
+    .player-main > .seek-control input[type="range"] {
+        height: 15px !important;
+        touch-action: none;
+        cursor: pointer;
+    }
+
+    .player-main > .seek-control input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+    }
+
+    .player-main > .seek-control input[type="range"]::-moz-range-track,
+    .player-main > .seek-control input[type="range"]::-moz-range-progress {
+        height: 3px;
+    }
+
+    #contextOverflowOptions #menuBtnVolume,
+    #contextOverflowOptions #menuBtnFavorite,
+    #contextOverflowOptions #menuBtnLoop {
+        display: flex;
+    }
+
+    .portrait-nav {
+        display: flex;
+        flex: 0 0 auto;
+        justify-content: space-around;
+        gap: 3px;
+        min-height: 58px;
+        padding: 4px 6px;
+        background: var(--panel-bg);
+    }
+
+    .portrait-nav .sidebar-link {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        min-height: 50px;
+        padding: 3px 1px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .portrait-nav .sidebar-link .material-symbols-rounded {
+        flex: 0 0 auto;
+        font-size: 20px;
+    }
+
+    .portrait-nav .sidebar-label {
+        overflow: hidden;
+        max-width: 100%;
+        font-size: 10px;
+        text-overflow: ellipsis;
+    }
+
+    .lyrics-pane {
+        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
     }
 }

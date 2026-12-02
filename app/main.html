@@ -37,8 +37,34 @@
                 document.documentElement.classList.add('windows-electron');
             } else if (window.api && window.api.platform === 'darwin') {
                 document.documentElement.classList.add('macos-electron');
-            } else if (!window.api || !window.api.platform) {
+            } else {
                 document.documentElement.classList.add('browser-mode');
+
+                var enableDesktopLaunchForPlatform = function (platform, version) {
+                    var majorVersion = parseInt(String(version).split('.')[0], 10);
+                    if ((platform === 'Windows' && majorVersion >= 10) ||
+                        (platform === 'macOS' && majorVersion >= 13)) {
+                        document.documentElement.classList.add('desktop-launch-supported');
+                    }
+                };
+                var userAgent = navigator.userAgent || '';
+                var windowsVersion = /Windows NT ([\d.]+)/.exec(userAgent);
+                var macVersion = /Mac OS X ([\d]+)[._]([\d]+)/.exec(userAgent);
+
+                if (windowsVersion) enableDesktopLaunchForPlatform('Windows', windowsVersion[1]);
+                if (macVersion) enableDesktopLaunchForPlatform('macOS', macVersion[1]);
+
+                if (!document.documentElement.classList.contains('desktop-launch-supported') &&
+                    macVersion && navigator.userAgentData &&
+                    typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+                    navigator.userAgentData.getHighEntropyValues(['platformVersion'])
+                        .then(function (platformHints) {
+                            enableDesktopLaunchForPlatform(navigator.userAgentData.platform, platformHints.platformVersion);
+                        })
+                        .catch(function (error) {
+                            console.warn('Could not verify the macOS version for desktop app launching.', error);
+                        });
+                }
             }
         })();
     </script>
@@ -72,7 +98,10 @@
                 </button>
             </div>
             <nav class="sidebar-nav" aria-label="Pages">
-                <button class="sidebar-link active" data-page="0" aria-current="page" title="All music">
+                <button class="sidebar-link active" data-page="4" aria-current="page" title="Home">
+                    <span class="material-symbols-rounded">home</span><span class="sidebar-label">Home</span>
+                </button>
+                <button class="sidebar-link" data-page="0" title="All music">
                     <span class="material-symbols-rounded">library_music</span><span class="sidebar-label">All music</span>
                 </button>
                 <button class="sidebar-link" data-page="1" title="Favorites">
@@ -101,7 +130,7 @@
 
         <div class="scroll-area page-viewport">
             <div id="pageContainer" class="page-container">
-                <section class="page active" id="allMusicPage">
+                <section class="page" id="allMusicPage">
                     <div class="page-title-header"><h2>All Music</h2></div>
                     <div id="songList"></div>
                 </section>
@@ -112,7 +141,12 @@
                 </section>
 
                 <section class="page" id="playlistsList">
-                    <div class="page-title-header"><h2>Playlists</h2></div>
+                    <div class="page-title-header playlists-page-header">
+                        <h2>Playlists</h2>
+                        <button id="btnCreatePlaylistPage" class="page-create-playlist" type="button">
+                            <span class="material-symbols-rounded">add</span>Create playlist
+                        </button>
+                    </div>
                     <div id="playlistsContainer" class="playlist-grid-layout"></div>
                 </section>
 
@@ -236,6 +270,11 @@
                         </div>
                     </div>
                 </section>
+
+                <section class="page active" id="homePage">
+                    <div class="page-title-header"><h2>Welcome Back!</h2></div>
+                    <div id="homeContent" class="home-content"></div>
+                </section>
             </div>
         </div>
     </div>
@@ -259,10 +298,20 @@
             <button id="btnRemoveSongFromPlaylist" class="context-btn">Remove from Playlist</button>
         </div>
         <div id="contextPlayerOptions" style="display: none;">
-            <button id="menuBtnLoop" class="context-btn"><span class="material-symbols-rounded">repeat</span></button>
             <button id="menuBtnEQ" class="context-btn"><span class="material-symbols-rounded">tune</span></button>
             <button id="menuBtnStop" class="context-btn"><span class="material-symbols-rounded">stop</span></button>
-            <button id="menuBtnFavorite" class="context-btn"><span class="material-symbols-rounded">star</span></button>
+        </div>
+        <div id="contextOverflowOptions" style="display: none;">
+            <button id="menuBtnShareSong" class="context-btn" type="button"><span class="material-symbols-rounded">share</span>Share song</button>
+            <button id="menuBtnAddToPlaylist" class="context-btn" type="button"><span class="material-symbols-rounded">playlist_add</span>Add to playlist</button>
+            <button id="menuBtnPlayInDesktop" class="context-btn" type="button"><span class="material-symbols-rounded">open_in_new</span>Open in DrayMusic Desktop</button>
+            <button id="menuBtnStopPlayback" class="context-btn" type="button"><span class="material-symbols-rounded">stop</span>Stop playback</button>
+            <button id="menuBtnDownloadSong" class="context-btn" type="button"><span class="material-symbols-rounded">download</span>Download song</button>
+            <button id="menuBtnVolume" class="context-btn" type="button" aria-label="Mute" title="Mute">
+                <span class="material-symbols-rounded">volume_up</span><span id="menuBtnVolumeLabel">Mute</span>
+            </button>
+            <button id="menuBtnFavorite" class="context-btn" type="button"><span class="material-symbols-rounded">star</span>Favorite</button>
+            <button id="menuBtnLoop" class="context-btn" type="button"><span class="material-symbols-rounded">repeat</span>Repeat</button>
         </div>
         <div id="contextDesktopLaunchOptions" style="display: none;">
             <button id="btnCloseDesktopLaunchNotice" class="context-btn context-launch-close" type="button" aria-label="Close">
@@ -333,6 +382,7 @@
                     <button id="btnShareSong" class="icon-btn" type="button" aria-label="Share playing song" title="Share song" disabled><span class="material-symbols-rounded">share</span></button>
                 </div>
                 <button id="btnPlayInDesktop" class="icon-btn" type="button" aria-label="Play in DrayMusic Desktop" title="Play in DrayMusic Desktop" disabled><span class="material-symbols-rounded">open_in_new</span></button>
+                <button id="btnOverflowMenu" class="icon-btn" type="button" aria-label="More playback options" title="More options" aria-haspopup="true" aria-controls="contextMenu" aria-expanded="false"><span class="material-symbols-rounded">more_vert</span></button>
                 <div class="volume-control" id="volumeControl">
                     <div class="volume-popover">
                         <label for="masterVolumeSlider">Volume <span id="masterVolumePercent">100%</span></label>
@@ -344,6 +394,24 @@
                 </div>
             </div>
         </div>
+
+    <nav id="portraitNav" class="portrait-nav" aria-label="Primary navigation">
+        <button class="sidebar-link portrait-nav-link active" data-page="4" title="Home" aria-current="page">
+            <span class="material-symbols-rounded">home</span><span class="sidebar-label">Home</span>
+        </button>
+        <button class="sidebar-link portrait-nav-link" data-page="0" title="All music">
+            <span class="material-symbols-rounded">library_music</span><span class="sidebar-label">All music</span>
+        </button>
+        <button class="sidebar-link portrait-nav-link" data-page="1" title="Favorites">
+            <span class="material-symbols-rounded">favorite</span><span class="sidebar-label">Favorites</span>
+        </button>
+        <button class="sidebar-link portrait-nav-link" data-page="2" title="Playlists">
+            <span class="material-symbols-rounded">queue_music</span><span class="sidebar-label">Playlists</span>
+        </button>
+        <button class="sidebar-link portrait-nav-link app-settings-link" data-page="3" title="Settings">
+            <span class="material-symbols-rounded">settings</span><span class="sidebar-label">Settings</span>
+        </button>
+    </nav>
 
     <div id="shareNotification" class="share-notification" role="status" aria-live="polite"></div>
 
@@ -357,8 +425,8 @@
     
     <div class="nowplaying-info">
         <div class="text-group">
-            <h2 id="nowplayingTitle">Not Playing</h2>
-            <p id="nowplayingArtist">Select a song</p>
+            <h2 id="nowplayingTitle"></h2>
+            <p id="nowplayingArtist"></p>
         </div>
 
         <div class="nowplaying-controls">

@@ -157,6 +157,7 @@ function readThemesFrom(rootDir, source) {
             continue;
         }
         if (!config || typeof config !== 'object') continue;
+        if (Array.isArray(config.availableMonths) && !config.availableMonths.includes(new Date().getMonth() + 1)) continue;
 
         const cssPath = resolveInsideTheme(themeDir, config.stylesheet);
         if (!cssPath || path.extname(cssPath).toLowerCase() !== '.css') continue;
@@ -229,7 +230,7 @@ function createWindow() {
     const win = new BrowserWindow({
         width: 1200,
         height: 800,
-        minWidth: 800,
+        minWidth: 300,
         minHeight: 123,
         frame: process.platform !== 'win32',
         ...(process.platform === 'darwin' ? {

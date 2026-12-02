@@ -1,0 +1,9 @@
+{
+    "name": "Christmas Tree",
+    "author": "DrayMusic",
+    "version": "1.5.0",
+    "description": "The Limited-Edition Christmas theme.",
+    "stylesheet": "css/style.css",
+    "availableMonths": [12],
+    "order": 17
+}
